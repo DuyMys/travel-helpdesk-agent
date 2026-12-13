@@ -33,3 +33,15 @@ python -m helpdesk.intent "Booking MT10234, sđt 0903.456.789, mấy giờ xe đ
 ```
 
 Lệnh trên dùng model giả lập, không cần mạng. Thêm `--real` để gọi model thật: copy `.env.example` thành `.env` rồi điền `LLM_API_KEY`.
+
+## Chạy thử tool (yêu cầu 03)
+
+Dữ liệu giả nằm trong `data/bookings.json` (5 booking) và `data/inventory.json` (4 tour, 10 đợt khởi hành). Hai tool chỉ đọc, không cần model và không cần mạng.
+
+```
+python -m helpdesk.tools booking MT10234 --phone 0903456789
+python -m helpdesk.tools avail --destination "Đà Lạt" --date 2026-12-27
+python -m helpdesk.tools schema
+```
+
+Lệnh cuối in tool schema mà agent sẽ gửi cho model ở yêu cầu 04.

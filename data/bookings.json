@@ -1,0 +1,62 @@
+[
+  {
+    "booking_id": "MT10234",
+    "customer_name": "Trần Thị Lan",
+    "phone": "0903456789",
+    "tour_code": "DL3N2D",
+    "departure_date": "2026-12-20",
+    "pax": 2,
+    "status": "confirmed",
+    "total_vnd": 6580000,
+    "paid_vnd": 6580000,
+    "pickup": "Văn phòng 12 Lê Lợi, Quận 1, lúc 05:30"
+  },
+  {
+    "booking_id": "MT10251",
+    "customer_name": "Lê Văn Hùng",
+    "phone": "0987654321",
+    "tour_code": "DL3N2D",
+    "departure_date": "2026-12-27",
+    "pax": 2,
+    "status": "deposit_paid",
+    "total_vnd": 6580000,
+    "paid_vnd": 3000000,
+    "pickup": "Văn phòng 12 Lê Lợi, Quận 1, lúc 05:30"
+  },
+  {
+    "booking_id": "MT10260",
+    "customer_name": "Phạm Minh Thư",
+    "phone": "0912345678",
+    "tour_code": "PQ4N3D",
+    "departure_date": "2026-12-31",
+    "pax": 4,
+    "status": "pending_payment",
+    "total_vnd": 23960000,
+    "paid_vnd": 0,
+    "pickup": "Sân bay Tân Sơn Nhất, ga quốc nội, lúc 06:00"
+  },
+  {
+    "booking_id": "MT10199",
+    "customer_name": "Võ Hoàng Nam",
+    "phone": "0935111222",
+    "tour_code": "CT2N1D",
+    "departure_date": "2026-11-29",
+    "pax": 3,
+    "status": "completed",
+    "total_vnd": 4770000,
+    "paid_vnd": 4770000,
+    "pickup": "Văn phòng 12 Lê Lợi, Quận 1, lúc 06:00"
+  },
+  {
+    "booking_id": "MT10275",
+    "customer_name": "Đặng Thu Hà",
+    "phone": "0978333444",
+    "tour_code": "HG4N3D",
+    "departure_date": "2027-01-09",
+    "pax": 1,
+    "status": "cancelled",
+    "total_vnd": 4490000,
+    "paid_vnd": 2000000,
+    "pickup": "Sân bay Tân Sơn Nhất, ga quốc nội, lúc 05:00"
+  }
+]
