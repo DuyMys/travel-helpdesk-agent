@@ -20,3 +20,16 @@ Tin nhắn không thuộc 5 loại trên (hỏi thời tiết,...) được gán
 
 NOTE:
 Trong yêu cầu 03, "đơn hàng" ở đây là booking, còn "tồn kho" là số chỗ còn trống của từng đợt khởi hành.
+
+## Chạy thử phân loại ý định (yêu cầu 02)
+
+Cần Python 3.10 trở lên.
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python -m helpdesk.intent "Booking MT10234, sđt 0903.456.789, mấy giờ xe đón?"
+```
+
+Lệnh trên dùng model giả lập, không cần mạng. Thêm `--real` để gọi model thật: copy `.env.example` thành `.env` rồi điền `LLM_API_KEY`.
