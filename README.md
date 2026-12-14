@@ -69,7 +69,7 @@ Câu thứ ba dừng ở lần gọi tool trùng thứ 3 vì bộ phát hiện l
 ## Chạy 3 câu hỏi mẫu
 
 ```
-python run_buoi1.py            # model giả lập, ghi runs/buoi1.txt
+python run_buoi1.py            # model giả lập
 python run_buoi1.py --real     # model thật theo .env
 ```
 
