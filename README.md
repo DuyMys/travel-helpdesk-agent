@@ -21,7 +21,7 @@ Tin nhắn không thuộc 5 loại trên (hỏi thời tiết,...) được gán
 NOTE:
 Trong yêu cầu 03, "đơn hàng" ở đây là booking, còn "tồn kho" là số chỗ còn trống của từng đợt khởi hành.
 
-## Chạy thử phân loại ý định (yêu cầu 02)
+## Chạy thử phân loại ý định
 
 Cần Python 3.10 trở lên.
 
@@ -34,7 +34,7 @@ python -m helpdesk.intent "Booking MT10234, sđt 0903.456.789, mấy giờ xe đ
 
 Lệnh trên dùng model giả lập, không cần mạng. Thêm `--real` để gọi model thật: copy `.env.example` thành `.env` rồi điền `LLM_API_KEY`.
 
-## Chạy thử tool (yêu cầu 03)
+## Chạy thử tool
 
 Dữ liệu giả nằm trong `data/bookings.json` (5 booking) và `data/inventory.json` (4 tour, 10 đợt khởi hành). Hai tool chỉ đọc, không cần model và không cần mạng.
 
@@ -46,7 +46,7 @@ python -m helpdesk.tools schema
 
 Lệnh cuối in tool schema mà agent sẽ gửi cho model ở yêu cầu 04.
 
-## Chạy thử vòng lặp agent (yêu cầu 04)
+## Chạy thử vòng lặp agent
 
 ```
 python -m helpdesk.agent "Booking MT10234, sđt 0903.456.789, mấy giờ xe đón?"
@@ -65,3 +65,18 @@ Câu thứ ba dừng ở lần gọi tool trùng thứ 3 vì bộ phát hiện l
 | `needs_human` | Đổi/huỷ, chính sách, khiếu nại: chưa có tool nên chuyển nhân viên |
 | `out_of_scope` | Tin nhắn không liên quan dịch vụ của công ty |
 | `llm_error` | Không gọi được model, ví dụ server trả 504 |
+
+## Chạy 3 câu hỏi mẫu
+
+```
+python run_buoi1.py            # model giả lập, ghi runs/buoi1.txt
+python run_buoi1.py --real     # model thật theo .env
+```
+
+| Câu | Kiểm tra điều gì | Kết quả mong đợi |
+|---|---|---|
+| Booking MT10234 đã thanh toán đủ chưa, mấy giờ đón | Gọi 1 tool rồi trả lời | `final_answer` ở bước 2 |
+| Booking MT10251, đợt 27/12/2026 còn chỗ cho thêm 2 người không | 2 tool nối nhau, `tour_code` lấy từ kết quả tool đầu | `final_answer` ở bước 3 |
+| Kiểm tra booking MT99999 | Mã không tồn tại | Dừng và chuyển nhân viên, không bịa thông tin |
+
+Output của lần chạy gần nhất nằm trong `runs/buoi1.txt`, ghi rõ model đã dùng ở dòng đầu.
