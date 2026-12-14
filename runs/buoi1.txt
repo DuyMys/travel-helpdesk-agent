@@ -1,22 +1,29 @@
 Helpdesk Agent Mây Trắng Travel - 3 câu hỏi mẫu
-Thời điểm chạy: 2026-12-14 10:41:24
-Model: fake:offline-rules | Ngân sách: 6 bước | Bộ phát hiện lặp: bật
+Thời điểm chạy: 2026-12-14 10:45:50
+Model: real:Qwen-27B | Ngân sách: 6 bước | Bộ phát hiện lặp: bật
 
 ================================================================================
 Câu 1: Chào shop, mình là Lan, booking MT10234, sđt 0903.456.789. Cho mình hỏi đã thanh toán đủ chưa và mấy giờ xe đón?
 --------------------------------------------------------------------------------
-  [intent] {"intent":"booking_status","order_id":"MT10234","phone":"0903456789","reason":"khách nêu mã booking và hỏi về booking đó"}
+  [intent] {"intent":"booking_status","order_id":"MT10234","phone":"0903456789","reason":"Khách hỏi về trạng thái thanh toán và giờ đón xe của booking cụ thể."}
   [bước 1] model đề xuất lookup_booking({"order_id": "MT10234", "phone": "0903456789"})
   [bước 1] observation: {"ok": true, "booking_id": "MT10234", "customer_name": "Trần Thị Lan", "tour_code": "DL3N2D", "tour_name": "Đà Lạt 3N2Đ - Săn mây Cầu Đất", "departure_date": "2026-12-20", "pax": 2, "status": "đã xác nhận", "total_vnd": ...
   [bước 2] model trả lời cuối
 --------------------------------------------------------------------------------
 stop_reason: final_answer | số bước: 2 | số lần gọi tool: 1
-Trả lời: Chào anh/chị Trần Thị Lan, booking MT10234 là tour Đà Lạt 3N2Đ - Săn mây Cầu Đất, khởi hành 20/12/2026, 2 khách, trạng thái: đã xác nhận. Anh/chị đã thanh toán đủ 6.580.000đ. Điểm đón: Văn phòng 12 Lê Lợi, Quận 1, lúc 05:30.
+Trả lời: Chị Lan thân mến,
+
+Booking **MT10234** (tour Đà Lạt 3N2Đ - Săn mây Cầu Đất, khởi hành 20/12/2026, 2 khách) đã được xác nhận.
+
+- **Thanh toán:** Chị đã thanh toán đủ **6.580.000đ** (còn lại 0đ).
+- **Đón khách:** 05:30 tại văn phòng 12 Lê Lợi, Quận 1.
+
+Chúc chị có chuyến đi vui vẻ! 🌸
 
 ================================================================================
 Câu 2: Mình có booking MT10251. Tour đó đợt khởi hành 27/12/2026 còn chỗ cho thêm 2 người nữa không?
 --------------------------------------------------------------------------------
-  [intent] {"intent":"tour_availability","order_id":"MT10251","phone":null,"reason":"tin nhắn có cụm 'còn chỗ'"}
+  [intent] {"intent":"tour_availability","order_id":"MT10251","phone":null,"reason":"Khách hỏi về việc còn chỗ trống cho thêm người trên tour đã đặt, thuộc phạm vi kiểm tra khả dụng của tour."}
   [bước 1] model đề xuất lookup_booking({"order_id": "MT10251"})
   [bước 1] observation: {"ok": true, "booking_id": "MT10251", "customer_name": "Lê Văn Hùng", "tour_code": "DL3N2D", "tour_name": "Đà Lạt 3N2Đ - Săn mây Cầu Đất", "departure_date": "2026-12-27", "pax": 2, "status": "đã đặt cọc, chưa thanh toán ...
   [bước 2] model đề xuất check_availability({"tour_code": "DL3N2D", "departure_date": "2026-12-27"})
@@ -24,18 +31,23 @@ Câu 2: Mình có booking MT10251. Tour đó đợt khởi hành 27/12/2026 còn
   [bước 3] model trả lời cuối
 --------------------------------------------------------------------------------
 stop_reason: final_answer | số bước: 3 | số lần gọi tool: 2
-Trả lời: Chào anh/chị Lê Văn Hùng, booking MT10251 là tour Đà Lạt 3N2Đ - Săn mây Cầu Đất, khởi hành 27/12/2026, 2 khách, trạng thái: đã đặt cọc, chưa thanh toán đủ. Tổng tiền 6.580.000đ, còn phải thanh toán 3.580.000đ. Điểm đón: Văn phòng 12 Lê Lợi, Quận 1, lúc 05:30. Đợt 2026-12-27 còn 13 chỗ, đủ cho thêm 2 người (giá 3.290.000đ/người).
+Trả lời: Chào anh/chị,
+
+Booking **MT10251** của anh **Lê Văn Hùng** – tour **Đà Lạt 3N2Đ – Săn mây Cầu Đất**, khởi hành **27/12/2026**, hiện còn **13 chỗ trống**.
+
+➡️ Vậy **còn đủ chỗ cho thêm 2 người** nữa ạ. Giá tour là **3.290.000đ/người**.
+
+Anh/chị cần mình hỗ trợ đặt thêm 2 suất không ạ?
 
 ================================================================================
 Câu 3: Kiểm tra giúp mình booking MT99999 với, sđt 0912 000 111.
 --------------------------------------------------------------------------------
-  [intent] {"intent":"booking_status","order_id":"MT99999","phone":"0912000111","reason":"khách nêu mã booking và hỏi về booking đó"}
+  [intent] {"intent":"booking_status","order_id":"MT99999","phone":"0912000111","reason":"Khách yêu cầu kiểm tra trạng thái của một booking cụ thể."}
   [bước 1] model đề xuất lookup_booking({"order_id": "MT99999", "phone": "0912000111"})
   [bước 1] observation: {"ok": false, "error": "not_found", "message": "Không có booking MT99999 trong hệ thống.", "hint": "Đừng tra lại cùng mã. Hỏi khách kiểm tra lại mã trong email xác nhận, hoặc chuyển nhân viên."}
-  [bước 2] model đề xuất lookup_booking({"order_id": "MT99999", "phone": "0912000111"})
-  [bước 2] observation: {"ok": false, "error": "not_found", "message": "Không có booking MT99999 trong hệ thống.", "hint": "Đừng tra lại cùng mã. Hỏi khách kiểm tra lại mã trong email xác nhận, hoặc chuyển nhân viên."}
-  [bước 3] model đề xuất lookup_booking({"order_id": "MT99999", "phone": "0912000111"})
-  [bước 3] DỪNG, trùng action: lookup_booking({"order_id": "MT99999", "phone": "0912000111"}) lần thứ 3
+  [bước 2] model trả lời cuối
 --------------------------------------------------------------------------------
-stop_reason: loop_detected | số bước: 3 | số lần gọi tool: 2
-Trả lời: Mình chuyển yêu cầu sang nhân viên hỗ trợ để kiểm tra thêm. Kết quả gần nhất: Không có booking MT99999 trong hệ thống.
+stop_reason: final_answer | số bước: 2 | số lần gọi tool: 1
+Trả lời: Mình đã tra mã **MT99999** nhưng hệ thống không tìm thấy booking này.
+
+Bạn vui lòng kiểm tra lại mã booking trong email xác nhận nhé (mã đúng thường có dạng MT + 5 chữ số). Nếu vẫn không chắc, bạn gửi lại mã cho mình hoặc để mình chuyển cho nhân viên hỗ trợ trực tiếp.
