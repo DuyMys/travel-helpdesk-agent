@@ -96,8 +96,10 @@ class RealLLM:
                 raise
             resp = self.client.chat.completions.create(**kwargs)
         msg = resp.choices[0].message
-        calls = [ToolCall(id=c.id, name=c.function.name, arguments=c.function.arguments or "{}")
-                 for c in (msg.tool_calls or [])]
+        # Một số server không trả id cho tool call; tự đặt id để ghép đúng tool result
+        calls = [ToolCall(id=c.id or f"call_{i}", name=c.function.name,
+                          arguments=c.function.arguments or "{}")
+                 for i, c in enumerate(msg.tool_calls or [])]
         return Reply(content=strip_thinking(msg.content), tool_calls=calls)
 
 
@@ -125,7 +127,100 @@ class FakeLLM:
         user_text = next(m["content"] for m in messages if m["role"] == "user")
         if json_mode:
             return Reply(content=json.dumps(self._classify(user_text), ensure_ascii=False))
-        return Reply(content="(FakeLLM chưa hỗ trợ gọi tool ở bước này)")
+        return self._act(user_text, messages)
+
+    def _act(self, goal: str, messages: list[dict]) -> Reply:
+        """Chọn hành động tiếp theo từ goal và các observation đã có, như một model thật.
+
+        Cố ý mô phỏng một điểm yếu hay gặp: khi tra booking không thấy, model "cứng đầu"
+        tra lại đúng mã đó thay vì đọc hint. Đây là kịch bản để bộ phát hiện lặp bắt được.
+        """
+        results = self._tool_results(messages)
+        step = sum(1 for m in messages if m["role"] == "assistant") + 1
+        bid = BOOKING_IN_TEXT.search(goal)
+        phone = PHONE_IN_TEXT.search(goal)
+        date = re.search(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?", goal)
+        iso = f"{date.group(3) or '2026'}-{int(date.group(2)):02d}-{int(date.group(1)):02d}" if date else None
+
+        if bid:
+            order_id = re.sub(r"[\s\-]", "", bid.group(0)).upper()
+            bookings = [r for n, _, r in results if n == "lookup_booking"]
+            if not bookings or not bookings[-1].get("ok"):
+                args = {"order_id": order_id}
+                if phone:
+                    args["phone"] = re.sub(r"[\s.\-]", "", phone.group(0))
+                return self._call(step, "lookup_booking", args)
+            b = bookings[-1]
+            avail = [r for n, _, r in results if n == "check_availability"]
+            if iso and not avail:
+                return self._call(step, "check_availability",
+                                  {"tour_code": b["tour_code"], "departure_date": iso})
+            return Reply(content=self._answer_booking(b, avail[-1] if avail else None, goal))
+
+        dest = next((d for d in ["Đà Lạt", "Phú Quốc", "Hà Giang", "Cần Thơ"]
+                     if d.lower() in goal.lower()), None)
+        avail = [r for n, _, r in results if n == "check_availability"]
+        if dest and not avail:
+            args = {"destination": dest}
+            if iso:
+                args["departure_date"] = iso
+            return self._call(step, "check_availability", args)
+        if avail:
+            return Reply(content=self._answer_availability(avail[-1]))
+        return Reply(content="Bạn cho mình xin mã booking (dạng MT + 5 số) hoặc điểm đến bạn quan tâm nhé.")
+
+    @staticmethod
+    def _call(step: int, name: str, args: dict) -> Reply:
+        return Reply(tool_calls=[ToolCall(id=f"call_{step}", name=name,
+                                          arguments=json.dumps(args, ensure_ascii=False))])
+
+    @staticmethod
+    def _tool_results(messages: list[dict]) -> list[tuple[str, dict, dict]]:
+        """Ghép mỗi ToolMessage với lời gọi tương ứng qua tool_call_id."""
+        pending: dict[str, tuple[str, dict]] = {}
+        out = []
+        for m in messages:
+            for c in m.get("tool_calls") or []:
+                pending[c["id"]] = (c["function"]["name"], json.loads(c["function"]["arguments"]))
+            if m["role"] == "tool" and m["tool_call_id"] in pending:
+                name, args = pending[m["tool_call_id"]]
+                out.append((name, args, json.loads(m["content"])))
+        return out
+
+    @staticmethod
+    def _vnd(n: int) -> str:
+        return f"{n:,}".replace(",", ".") + "đ"
+
+    def _answer_booking(self, b: dict, avail: dict | None, goal: str) -> str:
+        d = b["departure_date"].split("-")
+        text = (f"Chào anh/chị {b['customer_name']}, booking {b['booking_id']} là tour {b['tour_name']}, "
+                f"khởi hành {d[2]}/{d[1]}/{d[0]}, {b['pax']} khách, trạng thái: {b['status']}. ")
+        if b["remaining_vnd"] == 0:
+            text += f"Anh/chị đã thanh toán đủ {self._vnd(b['total_vnd'])}. "
+        else:
+            text += (f"Tổng tiền {self._vnd(b['total_vnd'])}, còn phải thanh toán "
+                     f"{self._vnd(b['remaining_vnd'])}. ")
+        text += f"Điểm đón: {b['pickup']}."
+        if avail is not None:
+            if not avail.get("ok"):
+                text += f" Về chỗ trống: {avail.get('message')}"
+            else:
+                dep = avail["tours"][0]["departures"][0]
+                want = re.search(r"thêm (\d+)", goal)
+                need = int(want.group(1)) if want else 1
+                ok = "đủ" if dep["seats_left"] >= need else "không đủ"
+                text += (f" Đợt {dep['date']} còn {dep['seats_left']} chỗ, {ok} cho thêm {need} người "
+                         f"(giá {self._vnd(avail['tours'][0]['price_vnd'])}/người).")
+        return text
+
+    def _answer_availability(self, avail: dict) -> str:
+        if not avail.get("ok"):
+            return f"{avail.get('message')} {avail.get('hint', '')}".strip()
+        lines = []
+        for t in avail["tours"]:
+            deps = ", ".join(f"{d['date']}: còn {d['seats_left']} chỗ" for d in t["departures"])
+            lines.append(f"{t['tour_name']} ({self._vnd(t['price_vnd'])}/người): {deps}")
+        return "Lịch khởi hành và chỗ trống: " + "; ".join(lines) + "."
 
     def _classify(self, text: str) -> dict:
         low = text.lower()

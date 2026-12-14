@@ -45,3 +45,23 @@ python -m helpdesk.tools schema
 ```
 
 Lệnh cuối in tool schema mà agent sẽ gửi cho model ở yêu cầu 04.
+
+## Chạy thử vòng lặp agent (yêu cầu 04)
+
+```
+python -m helpdesk.agent "Booking MT10234, sđt 0903.456.789, mấy giờ xe đón?"
+python -m helpdesk.agent "Mình có booking MT10251. Đợt 27/12/2026 còn chỗ cho thêm 2 người không?"
+python -m helpdesk.agent "Kiểm tra booking MT99999"
+python -m helpdesk.agent "Kiểm tra booking MT99999" --no-loop-guard --budget 8
+```
+
+Câu thứ ba dừng ở lần gọi tool trùng thứ 3 vì bộ phát hiện lặp. Câu cuối tắt bộ phát hiện lặp nên agent gọi tool 8 lần rồi mới dừng vì hết ngân sách bước.
+
+| `stop_reason` | Khi nào |
+|---|---|
+| `final_answer` | Model không gọi tool nữa và trả câu trả lời |
+| `budget_exhausted` | Hết số bước (mặc định 6) hoặc quá 120 giây |
+| `loop_detected` | Cùng tool và tham số lần thứ 3, cùng kết quả 3 lần, hoặc 4 lần gọi liên tiếp không có thông tin mới |
+| `needs_human` | Đổi/huỷ, chính sách, khiếu nại: chưa có tool nên chuyển nhân viên |
+| `out_of_scope` | Tin nhắn không liên quan dịch vụ của công ty |
+| `llm_error` | Không gọi được model, ví dụ server trả 504 |
