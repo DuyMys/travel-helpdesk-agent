@@ -1,6 +1,6 @@
 """Tính năng 1: phân loại ý định ra JSON đúng schema IntentResult.
 
-Quy trình giống Demo 1.1: gọi model ở JSON mode, Pydantic kiểm tra, sai thì gửi lại
+Quy trình: gọi model ở JSON mode, Pydantic kiểm tra, sai thì gửi lại
 thông báo lỗi kèm schema cho model sửa, tối đa max_retries lần. Hết lượt mà vẫn sai thì
 trả None để harness chuyển cho người, thay vì đoán intent bằng substring.
 """

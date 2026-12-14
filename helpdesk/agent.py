@@ -1,6 +1,6 @@
-"""Vòng lặp agent viết tay, dựa trên s1_03_agent_loop.py và s1_04_stop_conditions.py.
+"""Vòng lặp agent
 
-Một vòng gồm 5 chặng (slide "Vòng lặp AI Agent"):
+Một vòng gồm 5 chặng:
   01 dựng ngữ cảnh       harness   messages
   02 chọn hành động      MODEL     llm.chat trả tool_calls hoặc câu trả lời cuối
   03 gọi tool            harness   execute_tool kiểm tra tên, schema rồi mới chạy
@@ -27,7 +27,6 @@ Quy tắc:
 - Nếu tool báo lỗi, đọc trường "hint" và làm theo; không gọi lại tool với đúng tham số cũ.
 - Khi đã đủ thông tin, trả lời khách ngắn gọn bằng tiếng Việt, số tiền viết dạng 1.000.000đ."""
 
-# Buổi 1 chưa có tool cho các loại này, nên chuyển người thay vì để model trả lời đoán
 HUMAN_INTENTS = {"change_or_cancel", "policy_question", "complaint"}
 
 @dataclass

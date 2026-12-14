@@ -6,7 +6,7 @@
     "price_vnd": 3290000,
     "departures": [
       {"date": "2026-12-20", "seats_total": 20, "seats_booked": 20},
-      {"date": "2026-12-27", "seats_total": 20, "seats_booked": 17},
+      {"date": "2026-12-27", "seats_total": 30, "seats_booked": 17},
       {"date": "2027-01-03", "seats_total": 20, "seats_booked": 6}
     ]
   },
@@ -17,8 +17,8 @@
     "price_vnd": 5990000,
     "departures": [
       {"date": "2026-12-24", "seats_total": 25, "seats_booked": 25},
-      {"date": "2026-12-31", "seats_total": 25, "seats_booked": 19},
-      {"date": "2027-01-07", "seats_total": 25, "seats_booked": 8}
+      {"date": "2026-12-31", "seats_total": 20, "seats_booked": 19},
+      {"date": "2027-01-07", "seats_total": 26, "seats_booked": 8}
     ]
   },
   {

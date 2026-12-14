@@ -1,7 +1,7 @@
 """Hai loại model cùng một giao diện chat(messages, tools, json_mode) -> Reply.
 
 RealLLM gọi endpoint chuẩn OpenAI của khoá (Qwen). FakeLLM chạy offline bằng luật cứng,
-giống chế độ mặc định của thư mục demos/ trên lớp: không cần mạng, kết quả lặp lại được.
+giống chế độ mặc định: không cần mạng, kết quả lặp lại được.
 Phần còn lại của agent không biết mình đang nói chuyện với model nào.
 """
 from __future__ import annotations

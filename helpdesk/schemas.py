@@ -24,7 +24,6 @@ PHONE_RE = re.compile(r"^0\d{9}$")
 
 
 class IntentResult(BaseModel):
-    # extra="forbid": model bịa thêm field lạ thì báo lỗi, không lặng lẽ bỏ qua
     model_config = ConfigDict(extra="forbid")
 
     intent: Intent
@@ -41,10 +40,10 @@ class IntentResult(BaseModel):
     @field_validator("order_id", mode="before")
     @classmethod
     def normalize_order_id(cls, v):
-        # Model thật đôi khi ghi null thành chuỗi "null" hoặc "None"
+        
         if v is None or str(v).strip().lower() in ("", "null", "none"):
             return None
-        # Khách hay gõ "mt 10234" hoặc "MT-10234"; chuẩn hoá trước rồi mới kiểm tra định dạng
+       
         v = re.sub(r"[\s\-_.]", "", str(v)).upper()
         if not BOOKING_ID_RE.match(v):
             raise ValueError(f"order_id '{v}' sai định dạng, phải là MT + 5 chữ số")

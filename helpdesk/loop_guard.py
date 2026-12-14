@@ -1,11 +1,10 @@
-"""Bộ phát hiện lặp (dựa trên s1_04_stop_conditions.py).
+"""Bộ phát hiện lặp.
 
 Ba tín hiệu theo slide "Ba tín hiệu phát hiện lặp":
 1. Trùng action: cùng (tool, args) xuất hiện lại trong cửa sổ vài vòng.
 2. Trùng observation: tham số khác nhau nhưng kết quả giống hệt.
 3. Không tiến triển: số observation mới (chưa từng thấy) đứng yên qua N lần gọi tool.
 
-Mọi thứ ở đây do code đếm, không hỏi model "có đang lặp không".
 """
 from __future__ import annotations
 
